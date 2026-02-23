@@ -89,11 +89,87 @@ def load_data(data_dir):
 
 def get_model():
     """
-    Returns a compiled convolutional neural network model. Assume that the
-    `input_shape` of the first layer is `(IMG_WIDTH, IMG_HEIGHT, 3)`.
-    The output layer should have `NUM_CATEGORIES` units, one for each category.
+    Returns a compiled convolutional neural network model.
+
+    The model architecture:
+    - Convolutional layers extract visual features
+    - Pooling layers reduce dimensionality
+    - Dense layers perform classification
+    - Output layer uses softmax for multi-class classification
     """
-    raise NotImplementedError
+
+    # Create a sequential model (layer-by-layer stack)
+    model = tf.keras.models.Sequential()
+
+    # =========================
+    # 1. Convolutional Layer
+    # =========================
+    # 32 filters
+    # Each filter size: 3x3
+    # ReLU activation introduces non-linearity
+    # input_shape = (width, height, color channels)
+    model.add(tf.keras.layers.Conv2D(
+        32, (3, 3),
+        activation="relu",
+        input_shape=(IMG_WIDTH, IMG_HEIGHT, 3)
+    ))
+    # =========================
+    # 2. Max Pooling Layer
+    # =========================
+    # Reduces spatial size (downsampling)
+    # Pool size of 2x2 halves width and height
+    model.add(tf.keras.layers.MaxPooling2D(pool_size=(2, 2)))
+
+    # =========================
+    # 3. Second Convolutional Layer
+    # =========================
+    # More filters to detect more complex features
+    model.add(tf.keras.layers.Conv2D(
+        64, (3, 3),
+        activation="relu"
+    ))
+    # =========================
+    # 4. Second Pooling Layer
+    # =========================
+    model.add(tf.keras.layers.MaxPooling2D(pool_size=(2, 2)))
+
+    # =========================
+    # 5. Flatten Layer
+    # =========================
+    # Converts 2D feature maps into 1D vector
+    # Required before Dense layers
+    model.add(tf.keras.layers.Flatten())
+
+    # =========================
+    # 6. Fully Connected Layer
+    # =========================
+    # 128 neurons for learning complex patterns
+    model.add(tf.keras.layers.Dense(128, activation="relu"))
+
+    # =========================
+    # 7. Dropout Layer
+    # =========================
+    # Randomly disables 50% of neurons during training
+    # Prevents overfitting
+    model.add(tf.keras.layers.Dropout(0.5))
+
+    # =========================
+    # 8. Output Layer
+    # =========================
+    # One neuron per category (43 traffic signs)
+    # Softmax gives probability distribution
+    model.add(tf.keras.layers.Dense(NUM_CATEGORIES, activation="softmax"))
+
+    # =========================
+    # Compile Model
+    # =========================
+    model.compile(
+        optimizer="adam",                   # Adaptive optimizer
+        loss="categorical_crossentropy",    # Multi-class classification loss
+        metrics=["accuracy"]                # Track accuracy
+    )
+
+    return model
 
 
 if __name__ == "__main__":
